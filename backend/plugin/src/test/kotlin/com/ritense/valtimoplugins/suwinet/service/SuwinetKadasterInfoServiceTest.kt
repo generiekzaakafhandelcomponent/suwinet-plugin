@@ -2,9 +2,6 @@
 
 package com.ritense.valtimoplugins.suwinet.service
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.valtimo.TestHelper
 import com.ritense.valtimo.implementation.dkd.KadasterInfo.*
 import com.ritense.valtimoplugins.BaseTest
@@ -20,6 +17,10 @@ import org.mockito.Mockito.any
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.kotlin.whenever
 import org.mockito.quality.Strictness
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.SerializationFeature
+import tools.jackson.module.kotlin.jacksonMapperBuilder
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.junit5.JUnit5Asserter.assertEquals
 
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -96,7 +97,7 @@ internal class SuwinetKadasterInfoServiceTest : BaseTest() {
     }
 
     private fun printResult(result: Any?) {
-        val mapper = jacksonObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
+        val mapper = jacksonMapperBuilder().enable(SerializationFeature.INDENT_OUTPUT).build()
         val json = mapper.valueToTree<JsonNode>(result)
         val jout = mapper.writeValueAsString(json)
         logger.info { "----- $jout" }

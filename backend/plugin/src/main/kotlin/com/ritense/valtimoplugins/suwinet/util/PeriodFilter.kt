@@ -15,14 +15,18 @@ object PeriodFilter {
         recordStartRaw: String?,
         recordEndRaw: String?,
         periodStart: LocalDate,
-        periodEnd: LocalDate
+        periodEnd: LocalDate,
     ): Boolean {
-        val recordStart = recordStartRaw?.takeIf { it.isNotBlank() }
-            ?.let { LocalDate.parse(it, SUWINET_FORMAT) }
-            ?: return false
+        val recordStart =
+            recordStartRaw
+                ?.takeIf { it.isNotBlank() }
+                ?.let { LocalDate.parse(it, SUWINET_FORMAT) }
+                ?: return false
 
-        val recordEnd = recordEndRaw?.takeIf { it.isNotBlank() }
-            ?.let { LocalDate.parse(it, SUWINET_FORMAT) }
+        val recordEnd =
+            recordEndRaw
+                ?.takeIf { it.isNotBlank() }
+                ?.let { LocalDate.parse(it, SUWINET_FORMAT) }
 
         return recordStart <= periodEnd && (recordEnd == null || recordEnd >= periodStart)
     }

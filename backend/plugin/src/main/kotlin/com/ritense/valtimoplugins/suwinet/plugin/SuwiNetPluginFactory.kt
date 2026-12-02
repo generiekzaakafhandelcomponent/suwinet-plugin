@@ -22,11 +22,10 @@ class SuwiNetPluginFactory(
     private val suwinetSvbPersoonsInfoService: SuwinetSvbPersoonsInfoService,
     private val suwinetUwvPersoonsIkvService: SuwinetUwvPersoonsIkvService,
     private val suwinetBijstandsregelingenService: SuwinetBijstandsregelingenService,
-    private val suwinetUwvWerknemersverzekeringenService: SuwinetUwvWerknemersverzekeringenService
+    private val suwinetUwvWerknemersverzekeringenService: SuwinetUwvWerknemersverzekeringenService,
 ) : PluginFactory<SuwiNetPlugin>(pluginService) {
-
-    override fun create(): SuwiNetPlugin {
-        return SuwiNetPlugin(
+    override fun create(): SuwiNetPlugin =
+        SuwiNetPlugin(
             suwinetBrpInfoService,
             suwinetDuoPersoonsInfoService,
             suwinetDuoStudiefinancieringInfoService,
@@ -35,7 +34,6 @@ class SuwiNetPluginFactory(
             suwinetSvbPersoonsInfoService,
             suwinetUwvPersoonsIkvService,
             suwinetBijstandsregelingenService,
-            suwinetUwvWerknemersverzekeringenService
+            suwinetUwvWerknemersverzekeringenService,
         )
-    }
 }
