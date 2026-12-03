@@ -15,8 +15,8 @@ import com.ritense.valtimoplugins.suwinet.util.PeriodFilter
 import io.github.oshai.kotlinlogging.KotlinLogging
 import jakarta.xml.ws.WebServiceException
 import jakarta.xml.ws.soap.SOAPFaultException
-import java.time.LocalDate
 import org.springframework.util.StringUtils
+import java.time.LocalDate
 
 /**
  * Retrieves UWV werknemersverzekeringen data (uitkeringsverhoudingen, uitkeringsperioden with
@@ -25,13 +25,16 @@ import org.springframework.util.StringUtils
  */
 class SuwinetUwvWerknemersverzekeringenService(
     private val suwinetSOAPClient: SuwinetSOAPClient,
-    private val dynamicResponseFactory: DynamicResponseFactory
+    private val dynamicResponseFactory: DynamicResponseFactory,
 ) {
     private lateinit var soapClientConfig: SuwinetSOAPClientConfig
 
     var suffix: String? = ""
 
-    fun setConfig(soapClientConfig: SuwinetSOAPClientConfig, suffix: String?) {
+    fun setConfig(
+        soapClientConfig: SuwinetSOAPClientConfig,
+        suffix: String?,
+    ) {
         this.soapClientConfig = soapClientConfig
         this.suffix = suffix
     }
@@ -48,7 +51,7 @@ class SuwinetUwvWerknemersverzekeringenService(
                 completeUrl,
                 soapClientConfig.connectionTimeout,
                 soapClientConfig.receiveTimeout,
-                soapClientConfig.authConfig
+                soapClientConfig.authConfig,
             )
     }
 
@@ -57,20 +60,22 @@ class SuwinetUwvWerknemersverzekeringenService(
         uwvInfoService: UWVInfo,
         dynamicProperties: List<String> = listOf(),
         periodStart: LocalDate? = null,
-        periodEnd: LocalDate? = null
+        periodEnd: LocalDate? = null,
     ): DynamicResponseDto? {
-        logger.info { "Getting UWV werknemersverzekeringen info from ${soapClientConfig.baseUrl + SERVICE_PATH + (this.suffix ?: "")}" }
+        logger.info {
+            "Getting UWV werknemersverzekeringen info from ${soapClientConfig.baseUrl + SERVICE_PATH + (this.suffix ?: "")}"
+        }
         try {
-            val request = objectFactory
-                .createUWVPersoonsWvInfo()
-                .apply {
-                    burgerservicenr = bsn
-                }
+            val request =
+                objectFactory
+                    .createUWVPersoonsWvInfo()
+                    .apply {
+                        burgerservicenr = bsn
+                    }
 
             return uwvInfoService
                 .uwvPersoonsWvInfo(request)
                 .unwrapResponse(dynamicProperties, periodStart, periodEnd)
-
         } catch (e: SOAPFaultException) {
             logger.error(e) { "SOAPFaultException - Error getting UWV werknemersverzekeringen info" }
             throw SuwinetError(e, "SUWINET_CONNECT_ERROR")
@@ -86,12 +91,13 @@ class SuwinetUwvWerknemersverzekeringenService(
     private fun UWVPersoonsWvInfoResponse.unwrapResponse(
         dynamicProperties: List<String>,
         periodStart: LocalDate? = null,
-        periodEnd: LocalDate? = null
+        periodEnd: LocalDate? = null,
     ): DynamicResponseDto? {
-        val responseValue = content
-            .firstOrNull()
-            ?.value
-            ?: throw IllegalStateException("UWVPersoonsWvInfoResponse contains no value")
+        val responseValue =
+            content
+                .firstOrNull()
+                ?.value
+                ?: throw IllegalStateException("UWVPersoonsWvInfoResponse contains no value")
 
         return when (responseValue) {
             is UWVPersoonsWvInfoResponse.ClientSuwi -> {
@@ -100,12 +106,16 @@ class SuwinetUwvWerknemersverzekeringenService(
                 }
                 DynamicResponseDto(
                     properties = getAvailableProperties(responseValue),
-                    dynamicProperties = getDynamicProperties(responseValue, dynamicProperties)
+                    dynamicProperties = getDynamicProperties(responseValue, dynamicProperties),
                 )
             }
 
             is FWI -> {
-                throw SuwinetResultFWIException(responseValue.foutOrWaarschuwingOrInformatie.joinToString { "${it.name} / ${it.value}\n" })
+                throw SuwinetResultFWIException(
+                    responseValue.foutOrWaarschuwingOrInformatie.joinToString {
+                        "${it.name} / ${it.value}\n"
+                    },
+                )
             }
 
             else -> {
@@ -132,7 +142,7 @@ class SuwinetUwvWerknemersverzekeringenService(
      */
     private fun UWVPersoonsWvInfoResponse.ClientSuwi.applyPeriodFilter(
         periodStart: LocalDate,
-        periodEnd: LocalDate
+        periodEnd: LocalDate,
     ) {
         uitkeringsverhouding.removeIf { uv ->
             !PeriodFilter.overlaps(uv.datBUitkeringsverhouding, uv.datEUitkeringsverhouding, periodStart, periodEnd)
@@ -143,16 +153,23 @@ class SuwinetUwvWerknemersverzekeringenService(
             }
             uv.uitkeringsperiode.forEach { up ->
                 up.redenMaatregelMbtUitkeringUwv.removeIf { m ->
-                    !PeriodFilter.overlaps(m.datBMaatregelMbtUitkering, m.datEMaatregelMbtUitkering, periodStart, periodEnd)
+                    !PeriodFilter.overlaps(
+                        m.datBMaatregelMbtUitkering,
+                        m.datEMaatregelMbtUitkering,
+                        periodStart,
+                        periodEnd,
+                    )
                 }
             }
         }
     }
 
-    private fun getAvailableProperties(info: Any): List<String> =
-        dynamicResponseFactory.toFlatMap(info).keys.toList()
+    private fun getAvailableProperties(info: Any): List<String> = dynamicResponseFactory.toFlatMap(info).keys.toList()
 
-    private fun getDynamicProperties(info: Any, dynamicProperties: List<String>): Any {
+    private fun getDynamicProperties(
+        info: Any,
+        dynamicProperties: List<String>,
+    ): Any {
         val propertiesMap: MutableMap<String, Any?> = mutableMapOf()
         val flatMap = dynamicResponseFactory.toFlatMap(info)
 

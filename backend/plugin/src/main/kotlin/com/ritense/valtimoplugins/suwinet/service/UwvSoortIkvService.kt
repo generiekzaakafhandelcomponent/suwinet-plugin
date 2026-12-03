@@ -1,12 +1,11 @@
 package com.ritense.valtimoplugins.suwinet.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.valtimoplugins.suwinet.model.UwvSoortIkvDto
 import org.springframework.core.io.ClassPathResource
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 
 class UwvSoortIkvService {
-
     private var soortInkomstenverhoudingCodes: List<UwvSoortIkvDto>
 
     init {
@@ -14,9 +13,10 @@ class UwvSoortIkvService {
         this.soortInkomstenverhoudingCodes = objectMapper.readValue(codesSoortInkomstenverhoudingTable.inputStream)
     }
 
-    fun getCodesoortInkomstenverhouding(code: String): UwvSoortIkvDto {
-        return soortInkomstenverhoudingCodes.firstOrNull{ it.code == code }?:UwvSoortIkvDto(code, "not found")
-    }
+    fun getCodesoortInkomstenverhouding(code: String): UwvSoortIkvDto =
+        soortInkomstenverhoudingCodes.firstOrNull {
+            it.code == code
+        } ?: UwvSoortIkvDto(code, "not found")
 
     companion object {
         private val CODES_SOORT_INKOMSTENVERHOUDING_TABLE = "brondata/codes_soort_inkomstenverhouding.json"
