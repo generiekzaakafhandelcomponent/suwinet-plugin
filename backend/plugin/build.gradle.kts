@@ -35,7 +35,7 @@ val suwinetAuthVersion: String by project
 
 plugins {
     // CFX
-    id("io.mateo.cxf-codegen") version "2.4.0"
+    id("io.mateo.cxf-codegen") version "3.0.0"
 }
 
 dockerCompose {
