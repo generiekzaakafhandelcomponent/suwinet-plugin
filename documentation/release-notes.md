@@ -4,7 +4,7 @@ Overzicht van wijzigingen per versie van de Suwinet-plugin.
 
 ## 3.2.1
 
-Overbodige dependency `com.sun.xml.ws:jaxws-ri` verwijderd. Deze veroorzaakte dubbele JAXB-jars (o.a. `jaxb-jxc`), waardoor het bouwen van een GZAC-image (o.a. via de Valtimo Configurator) faalde met een duplicate-entry-fout in `bootWar`. SOAP-koppelingen lopen volledig via Apache CXF; functioneel verandert er niets.
+Probleem opgelost waardoor een GZAC-image met de Suwinet-plugin (bijvoorbeeld via de Valtimo Configurator) niet gebouwd kon worden. Functioneel verandert er niets.
 
 ## 3.0.2
 
