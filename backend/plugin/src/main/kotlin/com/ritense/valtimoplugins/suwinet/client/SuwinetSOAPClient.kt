@@ -4,8 +4,6 @@ import com.ritense.valtimoplugins.suwinetauth.plugin.SuwinetAuth
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.apache.cxf.ext.logging.LoggingFeature
 import org.apache.cxf.frontend.ClientProxy
-import org.apache.cxf.interceptor.LoggingInInterceptor
-import org.apache.cxf.interceptor.LoggingOutInterceptor
 import org.apache.cxf.jaxws.JaxWsProxyFactoryBean
 import org.apache.cxf.message.Message
 import org.apache.cxf.transport.http.HTTPConduit
@@ -96,15 +94,6 @@ class SuwinetSOAPClient {
             // Suwinet service does not properly implement WS-Addressing and requires relaxed validation.
             // All checks disabled to prevent request failures.
             this["org.apache.cxf.ws.addressing.MAPAggregator.addressingDisabled"] = true
-        }
-
-        if (logger.isDebugEnabled()) {
-            // deprecated loggers do log RAW messages
-            client.inInterceptors.add(LoggingInInterceptor())
-            client.outInterceptors.add(LoggingOutInterceptor())
-
-            client.inFaultInterceptors.add(LoggingInInterceptor())
-            client.outFaultInterceptors.add(LoggingOutInterceptor())
         }
 
         val conduit: HTTPConduit = client.conduit as HTTPConduit
