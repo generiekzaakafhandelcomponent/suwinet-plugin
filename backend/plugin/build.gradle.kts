@@ -31,7 +31,6 @@ val junitJupiterVersion: String by project
 val kotlinLoggingVersion: String by project
 val mockitoKotlinVersion: String by project
 val okhttpVersion: String by project
-val sumXmlWsVersion: String by project
 val suwinetAuthVersion: String by project
 
 plugins {
@@ -83,7 +82,6 @@ dependencies {
     implementation("org.apache.cxf:cxf-rt-features-logging:$apacheCxfVersion")
     implementation("org.apache.cxf:cxf-rt-bindings-soap:$apacheCxfVersion")
     implementation("org.apache.cxf:cxf-rt-ws-addr:$apacheCxfVersion")
-    implementation("com.sun.xml.ws:jaxws-ri:$sumXmlWsVersion")
     implementation("org.glassfish.jaxb:jaxb-runtime:$jaxbRuntimeVersion")
 
     implementation("org.apache.cxf:cxf-tools-common:$apacheCxfVersion")
