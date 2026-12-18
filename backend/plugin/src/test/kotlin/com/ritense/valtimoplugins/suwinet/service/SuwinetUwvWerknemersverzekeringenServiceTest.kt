@@ -1,6 +1,5 @@
 package com.ritense.valtimoplugins.suwinet.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.valtimo.TestHelper
 import com.ritense.valtimoplugins.BaseTest
 import com.ritense.valtimoplugins.dkd.uwvdossierwerknemersverzekeringengsd.UWVInfo
@@ -10,7 +9,6 @@ import com.ritense.valtimoplugins.suwinet.client.SuwinetSOAPClient
 import com.ritense.valtimoplugins.suwinet.client.SuwinetSOAPClientConfig
 import com.ritense.valtimoplugins.suwinet.dynamic.DynamicResponseFactory
 import com.ritense.valtimoplugins.suwinet.error.SuwinetError
-import java.time.LocalDate
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -20,13 +18,14 @@ import org.mockito.Mockito.any
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.kotlin.whenever
 import org.mockito.quality.Strictness
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
-
     @Mock
     lateinit var uwvService: UWVInfo
 
@@ -38,10 +37,11 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     @BeforeEach
     fun setup() {
         val suwinetSOAPClient: SuwinetSOAPClient = Mockito.mock()
-        service = SuwinetUwvWerknemersverzekeringenService(
-            suwinetSOAPClient,
-            DynamicResponseFactory(jacksonObjectMapper()),
-        )
+        service =
+            SuwinetUwvWerknemersverzekeringenService(
+                suwinetSOAPClient,
+                DynamicResponseFactory(jacksonObjectMapper()),
+            )
         service.setConfig(suwinetSOAPClientConfig, "")
     }
 
@@ -55,9 +55,12 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     fun `wildcard returns uitkeringsverhoudingen including maatregel fields`() {
         givenResponse("UWVDossierWerknemersverzekeringenGSD_UWVPersoonsWvInfo_maatregel.xml")
 
-        val result = service.getUwvWerknemersverzekeringenByBsn(
-            "999993653", uwvService, dynamicProperties = listOf("*"),
-        )
+        val result =
+            service.getUwvWerknemersverzekeringenByBsn(
+                "999993653",
+                uwvService,
+                dynamicProperties = listOf("*"),
+            )
 
         val dynamic = result!!.dynamicProperties as Map<*, *>
         val verhoudingen = dynamic["uitkeringsverhouding"] as List<*>
@@ -74,8 +77,8 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
 
         assertTrue(
             result.properties.contains(
-                "uitkeringsverhouding[0].uitkeringsperiode[1].redenMaatregelMbtUitkeringUwv[0].percKortingUitkering.percentage"
-            )
+                "uitkeringsverhouding[0].uitkeringsperiode[1].redenMaatregelMbtUitkeringUwv[0].percKortingUitkering.percentage",
+            ),
         )
     }
 
@@ -83,9 +86,12 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     fun `prefix selection returns only the requested subtree`() {
         givenResponse("UWVDossierWerknemersverzekeringenGSD_UWVPersoonsWvInfo_maatregel.xml")
 
-        val result = service.getUwvWerknemersverzekeringenByBsn(
-            "999993653", uwvService, dynamicProperties = listOf("werkloosheidClient*"),
-        )
+        val result =
+            service.getUwvWerknemersverzekeringenByBsn(
+                "999993653",
+                uwvService,
+                dynamicProperties = listOf("werkloosheidClient*"),
+            )
 
         val dynamic = result!!.dynamicProperties as Map<*, *>
         assertEquals(setOf("werkloosheidClient"), dynamic.keys)
@@ -95,13 +101,14 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     fun `period filter removes non-overlapping verhoudingen, perioden and maatregelen`() {
         givenResponse("UWVDossierWerknemersverzekeringenGSD_UWVPersoonsWvInfo_maatregel.xml")
 
-        val result = service.getUwvWerknemersverzekeringenByBsn(
-            "999993653",
-            uwvService,
-            dynamicProperties = listOf("*"),
-            periodStart = LocalDate.of(2025, 3, 1),
-            periodEnd = LocalDate.of(2025, 3, 31),
-        )
+        val result =
+            service.getUwvWerknemersverzekeringenByBsn(
+                "999993653",
+                uwvService,
+                dynamicProperties = listOf("*"),
+                periodStart = LocalDate.of(2025, 3, 1),
+                periodEnd = LocalDate.of(2025, 3, 31),
+            )
 
         val verhoudingen = (result!!.dynamicProperties as Map<*, *>)["uitkeringsverhouding"] as List<*>
         assertEquals(1, verhoudingen.size)
@@ -115,9 +122,12 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     fun `niets gevonden returns an empty result like UWV inkomsten`() {
         givenResponse("UWVDossierWerknemersverzekeringenGSD_UWVPersoonsWvInfo_Nietsgevonden.xml")
 
-        val result = service.getUwvWerknemersverzekeringenByBsn(
-            "999993653", uwvService, dynamicProperties = listOf("*"),
-        )
+        val result =
+            service.getUwvWerknemersverzekeringenByBsn(
+                "999993653",
+                uwvService,
+                dynamicProperties = listOf("*"),
+            )
 
         assertNotNull(result)
         assertTrue(result.properties.isEmpty())
@@ -128,11 +138,14 @@ internal class SuwinetUwvWerknemersverzekeringenServiceTest : BaseTest() {
     fun `FWI response results in a connection error`() {
         givenResponse("UWVDossierWerknemersverzekeringenGSD_UWVPersoonsWvInfo_FWI.xml")
 
-        val error = assertThrows<SuwinetError> {
-            service.getUwvWerknemersverzekeringenByBsn(
-                "999993653", uwvService, dynamicProperties = listOf("*"),
-            )
-        }
+        val error =
+            assertThrows<SuwinetError> {
+                service.getUwvWerknemersverzekeringenByBsn(
+                    "999993653",
+                    uwvService,
+                    dynamicProperties = listOf("*"),
+                )
+            }
         assertEquals("SUWINET_CONNECT_ERROR", error.errorCode)
     }
 }

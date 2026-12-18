@@ -1,16 +1,16 @@
 package com.ritense.valtimo
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.JsonMappingException
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import com.ritense.document.domain.impl.JsonDocumentContent
 import jakarta.xml.bind.JAXBContext
 import jakarta.xml.bind.JAXBException
 import org.springframework.core.io.DefaultResourceLoader
+import tools.jackson.core.JacksonException
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.readValue
 import java.io.IOException
 import java.time.LocalDate
 
@@ -27,14 +27,14 @@ object TestHelper {
     val CURRENT_DATE: LocalDate = LocalDate.now()
     val resourceLoader = DefaultResourceLoader()
 
-    @Throws(JsonProcessingException::class, JsonMappingException::class)
+    @Throws(JacksonException::class, DatabindException::class)
     inline fun <reified K> deserialiseJsonAsObject(jsonDataPath: String): K {
         val resource = resourceLoader.getResource(jsonDataPath)
         val objectMapper = jacksonObjectMapper()
         return objectMapper.readValue(resource.inputStream)
     }
 
-    @Throws(JsonProcessingException::class, JsonMappingException::class)
+    @Throws(JacksonException::class, DatabindException::class)
     inline fun <reified K, V> deserialiseJsonAsMap(jsonData: String?): Map<K, V> {
         val typeRef: TypeReference<Map<K, V>> = object : TypeReference<Map<K, V>>() {}
         val objectMapper = jacksonObjectMapper()

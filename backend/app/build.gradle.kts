@@ -15,7 +15,7 @@ dependencies {
     implementation("io.github.oshai:kotlin-logging:$kotlinLoggingVersion")
 
     // plugins
-    implementation("com.ritense.valtimoplugins:suwinet-auth:1.0.1")
+    implementation("com.ritense.valtimoplugins:suwinet-auth:2.0.0")
 
     if (System.getProperty("os.arch") == "aarch64") {
         runtimeOnly("io.netty:netty-resolver-dns-native-macos:$nettyResolverDnsNativeMacOsVersion:osx-aarch_64")

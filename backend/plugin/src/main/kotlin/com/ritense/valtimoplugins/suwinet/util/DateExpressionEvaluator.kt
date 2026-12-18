@@ -6,7 +6,6 @@ import org.springframework.expression.spel.support.StandardEvaluationContext
 import java.time.LocalDate
 
 object DateExpressionEvaluator {
-
     private val spelParser = SpelExpressionParser()
 
     /**
@@ -22,14 +21,17 @@ object DateExpressionEvaluator {
     fun evaluatePeriod(
         startExpr: String?,
         endExpr: String?,
-        execution: DelegateExecution
+        execution: DelegateExecution,
     ): Pair<LocalDate?, LocalDate?> {
         val start = evaluate(startExpr, execution)
         val end = evaluate(endExpr, execution) ?: if (start != null) LocalDate.now() else null
         return start to end
     }
 
-    fun evaluate(expression: String?, execution: DelegateExecution): LocalDate? {
+    fun evaluate(
+        expression: String?,
+        execution: DelegateExecution,
+    ): LocalDate? {
         if (expression.isNullOrBlank()) return null
         val trimmed = expression.trim()
         return when {
@@ -41,7 +43,10 @@ object DateExpressionEvaluator {
         }
     }
 
-    private fun evaluateSpel(expression: String, execution: DelegateExecution): LocalDate {
+    private fun evaluateSpel(
+        expression: String,
+        execution: DelegateExecution,
+    ): LocalDate {
         val context = StandardEvaluationContext(SpelDateContext())
         execution.variables.forEach { (key, value) ->
             context.setVariable(key, value)

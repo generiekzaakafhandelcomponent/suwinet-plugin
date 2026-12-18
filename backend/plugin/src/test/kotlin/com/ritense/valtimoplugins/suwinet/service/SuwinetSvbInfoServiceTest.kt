@@ -1,6 +1,5 @@
 package com.ritense.valtimoplugins.suwinet.service
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.ritense.valtimo.TestHelper
 import com.ritense.valtimoplugins.BaseTest
 import com.ritense.valtimoplugins.dkd.svbdossierpersoongsd.SVBInfo
@@ -18,6 +17,7 @@ import org.mockito.Mockito.any
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.kotlin.whenever
 import org.mockito.quality.Strictness
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import kotlin.test.junit5.JUnit5Asserter.assertEquals
 
 @MockitoSettings(strictness = Strictness.LENIENT)
